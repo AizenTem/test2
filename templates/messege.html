@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Чат с {{ recipient }}</title>
+</head>
+<body>
+<form action="/success"><button>Назад</button></form>
+<div class="page">
+    <form action="/start_chat" method="post" class="start-chat-form">
+        <input
+            type="text"
+            name="contact_name"
+            placeholder="Введите имя пользователя"
+            required
+        >
+        <button type="submit">Начать чат</button>
+    </form>
+
+    <div class="chat-wrapper">
+        <aside class="sidebar">
+            <h3 style="color: #64748b; font-size: 0.8rem; text-transform: uppercase;">Диалоги</h3>
+
+            {% if dialogs %}
+                {% for d in dialogs %}
+                    <a href="/message?recipient={{ d }}"
+                       class="contact-item {% if recipient == d %}active{% endif %}">
+                        {{ d }}
+                    </a>
+                {% endfor %}
+            {% else %}
+                <div style="color: #94a3b8; padding-top: 10px;">Диалогов пока нет</div>
+            {% endif %}
+        </aside>
+
+        <main class="chat-area">
+            <header class="chat-header">
+                {% if recipient %}
+                    Чат с <strong>{{ recipient }}</strong>
+                {% else %}
+                    Выберите собеседника слева
+                {% endif %}
+            </header>
+
+            <div class="messages-display" id="chat-box">
+                {% if history %}
+                    {% for m in history %}
+                        <div class="msg {% if m[0] == user %}sent{% else %}received{% endif %}">
+                            {{ m[1] }}
+                            {% if m[2] %}
+                                <div class="time" style="font-size:.75rem;color:#94a3b8;">{{ m[2] }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div style="padding: 10px; color: #94a3b8;">Нет сообщений</div>
+                {% endif %}
+            </div>
+
+            <form action="/send_message" method="post" class="input-area">
+                <input type="hidden" name="recipient" value="{{ recipient }}">
+                <input type="text" name="text" placeholder="Сообщение для {{ recipient }}..." required autocomplete="off">
+                <button type="submit">Отправить</button>
+            </form>
+        </main>
+    </div>
+</div>
+
+<script>
+    const box = document.getElementById('chat-box');
+    box.scrollTop = box.scrollHeight;
+</script>
+
+</body>
+</html>
